@@ -1,0 +1,79 @@
+{
+  "realm": "inu-sso",
+  "enabled": true,
+  "displayName": "INU Campus Identity",
+  "displayNameHtml": "<div class=\"kc-logo-text\"><span>INU Campus Identity</span></div>",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": true,
+  "roles": {
+    "realm": [
+      { "name": "student", "description": "Demo student role" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "inu-portal",
+      "name": "INU Portal Demo",
+      "description": "Student portal demonstration service",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "inu-portal-local-secret-change-me",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:3001",
+      "baseUrl": "http://localhost:3001",
+      "redirectUris": ["http://localhost:3001/oidc/callback"],
+      "webOrigins": ["http://localhost:3001"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3001/logout/callback"
+      },
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "email"]
+    },
+    {
+      "clientId": "inu-lms",
+      "name": "INU e-Learning Demo",
+      "description": "Learning management demonstration service",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "inu-lms-local-secret-change-me",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:3002",
+      "baseUrl": "http://localhost:3002",
+      "redirectUris": ["http://localhost:3002/oidc/callback"],
+      "webOrigins": ["http://localhost:3002"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3002/logout/callback"
+      },
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "email"]
+    }
+  ],
+  "users": [
+    {
+      "username": "demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "INU",
+      "lastName": "Student",
+      "email": "demo.student@inu.ac.kr",
+      "credentials": [
+        { "type": "password", "value": "demo1234!", "temporary": false }
+      ],
+      "realmRoles": ["student"]
+    }
+  ]
+}

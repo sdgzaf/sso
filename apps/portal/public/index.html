@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#092d55">
+  <title>INU Portal · 인천대학교 포털 데모</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="demo-ribbon">ACADEMIC PROJECT DEMO · 실제 인천대학교 공식 서비스가 아닙니다</div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="INU Portal Home"><span class="brand-mark">INU</span><span><b>인천대학교</b><small>INCHEON NATIONAL UNIVERSITY</small></span></a>
+    <nav class="top-nav"><a class="active" href="#home">포털 홈</a><a href="#campus">대학소식</a><a href="#academic">학사안내</a><a href="#support">학생지원</a></nav>
+    <div class="top-actions"><span class="system-pill"><i></i> 통합인증 연동</span><button class="login-button" id="loginButton">로그인</button><button class="logout-button hidden" id="logoutButton">로그아웃</button></div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy"><p class="eyebrow">INU STUDENT PORTAL</p><h1>대학 생활의 모든 순간,<br><em>하나의 포털</em>에서</h1><p class="hero-description">학사 정보부터 캠퍼스 소식, 수업 플랫폼까지<br>INU 통합 계정으로 편리하게 연결하세요.</p><div class="hero-cta"><button class="primary-cta" id="heroLogin">통합 로그인 <span>→</span></button><a class="text-link" href="http://localhost:3002/sso">e-Learning 바로가기 ↗</a></div><div class="hero-meta"><span>✦</span> Keycloak 기반 SSO · OpenID Connect</div></div>
+      <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="campus-card"><div class="campus-card-top"><span>INU CAMPUS</span><span class="live-dot">● LIVE</span></div><div class="campus-illustration"><div class="sun"></div><div class="building building-back"></div><div class="building building-front"><div class="windows"></div></div><div class="tree tree-left"></div><div class="tree tree-right"></div><div class="campus-ground"></div></div><div class="campus-card-foot"><b>송도 캠퍼스</b><span>INCHEON · KOREA</span></div></div><div class="floating-tag tag-a"><span>✦</span> SMART CAMPUS</div><div class="floating-tag tag-b"><span>↗</span> ONE ACCOUNT</div></div>
+    </section>
+
+    <section class="welcome-strip" id="welcomeStrip"><div class="welcome-icon">INU</div><div><b id="welcomeTitle">반갑습니다, 인천대학교 학생 여러분!</b><p id="welcomeText">로그인하면 개인화된 학사 정보와 서비스를 확인할 수 있습니다.</p></div><div class="welcome-status" id="welcomeStatus">로그인 전</div></section>
+
+    <section class="content-grid">
+      <div class="main-column">
+        <div class="section-heading"><div><p class="eyebrow blue">CAMPUS LIFE</p><h2>캠퍼스 주요 서비스</h2></div><a href="#services">전체 서비스 보기 <span>→</span></a></div>
+        <div class="service-grid" id="services">
+          <a class="service-card service-blue" href="#academic"><span class="service-icon">▤</span><b>학사정보</b><small>수강 · 성적 · 등록</small><span class="card-arrow">↗</span></a>
+          <a class="service-card service-cyan" href="#campus"><span class="service-icon">▣</span><b>장학/학생지원</b><small>장학금 · 비교과</small><span class="card-arrow">↗</span></a>
+          <a class="service-card service-violet" href="http://localhost:3002/sso"><span class="service-icon">▶</span><b>e-Learning</b><small>온라인 강의실</small><span class="card-arrow">↗</span></a>
+          <a class="service-card service-orange" href="#support"><span class="service-icon">⌂</span><b>IT 서비스</b><small>메일 · 소프트웨어</small><span class="card-arrow">↗</span></a>
+        </div>
+        <div class="section-heading lower-heading" id="campus"><div><p class="eyebrow blue">NOTICE & NEWS</p><h2>대학 소식</h2></div><a href="#campus">더 보기 <span>→</span></a></div>
+        <div class="notice-list"><a href="#campus"><span class="notice-label label-blue">학사</span><b>2026학년도 겨울 계절학기 수강 안내</b><time>12.08</time></a><a href="#campus"><span class="notice-label label-green">일반</span><b>송도캠퍼스 도서관 운영시간 안내</b><time>12.05</time></a><a href="#campus"><span class="notice-label label-purple">장학</span><b>2027학년도 1학기 교내 장학금 신청 안내</b><time>12.02</time></a></div>
+      </div>
+      <aside class="side-column">
+        <div class="profile-panel"><div class="panel-title"><b>MY INU</b><span class="panel-more">•••</span></div><div class="profile-user"><div class="avatar" id="avatar">?</div><div><b id="profileName">로그인이 필요합니다</b><small id="profileRole">통합 계정으로 로그인하세요</small></div></div><div class="profile-details"><div><span>아이디</span><b id="studentNo">로그인 후 표시</b></div><div id="departmentRow" class="hidden"><span>소속</span><b id="department">컴퓨터공학부 (데모)</b></div></div><button class="profile-action" id="profileAction">내 정보 확인하기 <span>→</span></button></div>
+        <div class="quick-panel" id="academic"><div class="panel-title"><b>QUICK LINKS</b><span class="panel-more">+</span></div><a href="#academic"><span>▧</span> 수강신청 <i>↗</i></a><a href="#academic"><span>▤</span> 성적조회 <i>↗</i></a><a href="#academic"><span>▣</span> 등록금 고지서 <i>↗</i></a><a href="http://localhost:3002/sso"><span>▶</span> 온라인 강의실 <i>↗</i></a></div>
+        <div class="security-panel"><div class="security-icon">✓</div><div><b>안전한 통합 인증</b><p>SSO 세션으로 서비스를<br>안전하게 연결합니다.</p><small>STATE · PKCE S256</small></div></div>
+      </aside>
+    </section>
+
+    <section class="sso-banner"><div><p class="eyebrow">CONNECTED CAMPUS</p><h2>한 번의 로그인으로,<br>포털에서 LMS까지.</h2><p>포털 로그인 후 e-Learning에 접속하면 추가 인증 없이 이용할 수 있습니다.</p><a href="http://localhost:3002/sso" class="lms-link">e-Learning 이동 <span>↗</span></a></div><div class="sso-visual"><div class="mini-window win-one"><div class="mini-dots">● ● ●</div><b>INU PORTAL</b><span>✓ Signed in</span></div><div class="connection-line">SSO <span>→</span></div><div class="mini-window win-two"><div class="mini-dots">● ● ●</div><b>INU LMS</b><span>✓ Access granted</span></div></div></section>
+  </main>
+  <footer><div class="footer-brand">INU <span>PORTAL DEMO</span></div><p>본 프로젝트는 Keycloak 기반 SSO 학습을 위한 비공식 UI 시안입니다.</p><p>© 2026 INU SSO CLASS PROJECT</p></footer>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
