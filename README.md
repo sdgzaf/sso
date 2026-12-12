@@ -1,6 +1,6 @@
 # INU Portal + e-Learning SSO Demo
 
-인천대학교 포털과 LMS를 참고한 **학습용 UI 목업** 두 개를 Keycloak SSO로 연결한 프로젝트입니다. 실제 인천대학교 공식 시스템이나 공식 브랜딩을 복제한 것이 아니며, 수업 과제용 데모입니다.
+인천대학교 포탈과 LMS를 참고하여 웹 서비스 두 개를 Keycloak SSO로 연결한 프로젝트입니다. 실제 인천대학교 공식 시스템이나 공식 브랜딩을 복제한 것이 아니며, 수업 과제용입니다.
 
 - Service A: INU Portal Demo (`http://localhost:3001`)
 - Service B: INU e-Learning Demo (`http://localhost:3002`)
@@ -12,7 +12,7 @@
 ## 1. 프로젝트 구조
 
 ```text
-inu-sso-portal-lms/
+sso/
 ├─ apps/
 │  ├─ portal/
 │  │  ├─ server.js
@@ -24,6 +24,7 @@ inu-sso-portal-lms/
 │     ├─ server.js
 │     └─ public/            # Service B: LMS 화면
 │        ├─ index.html
+│        ├─ login.html
 │        ├─ style.css
 │        └─ app.js
 ├─ shared/
@@ -32,19 +33,18 @@ inu-sso-portal-lms/
 │  └─ inu-sso-realm.json    # Realm / Client / Demo user 자동 import
 ├─ docker-compose.yml
 ├─ .env.example
-└─ package.json
+├─ .gitignore
+├─ package-lock.json
+├─ package.json
+└─ README.md
 ```
-
-구성 방식은 참고 저장소의 두 클라이언트(`dweb-client-1`, `dweb-client-2`)와 Docker Compose를 두는 접근을 참고해, `portal`과 `lms`를 독립 실행 서비스로 분리했습니다. 인증 로직은 `shared/oidc-auth.js`로 공통화했습니다.
-
-참고 저장소: https://github.com/Dweb-Incheon/SSO
 
 ## 2. 실행 환경
 
 - Windows 10/11 또는 macOS/Linux
 - Node.js 20 이상
 - npm
-- Docker Desktop 또는 Docker Engine
+- Docker Desktop
 
 ## 3. 설치 및 실행
 
@@ -64,8 +64,6 @@ macOS/Linux:
 cp .env.example .env
 ```
 
-수업용 로컬 데모에서는 `.env.example`에 기재된 Client Secret을 Realm JSON과 동일하게 사용합니다. 외부에 배포하거나 실제 계정을 연동할 때는 반드시 별도의 강력한 Secret과 세션 Secret으로 교체해야 합니다.
-
 ### 3-2. Keycloak 실행
 
 ```bash
@@ -80,8 +78,6 @@ Keycloak이 초기 구동되면 `keycloak/inu-sso-realm.json`을 읽어 `inu-sso
 
 Realm: `inu-sso`
 
-> 참고: Realm 자동 import는 해당 Realm이 아직 존재하지 않는 새 Keycloak 데이터 저장소에서 적용됩니다. 이미 같은 이름의 Realm이 생성되어 있다면 기존 Realm을 삭제하거나 새 저장소로 초기화해야 변경된 import 파일이 다시 적용됩니다.
-
 ### 3-3. Node.js 패키지 설치
 
 프로젝트 루트에서:
@@ -92,100 +88,59 @@ npm install
 
 ### 3-4. 두 웹 서비스 실행
 
-두 서비스를 한 번에 실행:
+터미널을 두 개 열고 각각 실행:
 
 ```bash
-npm run dev
-```
-
-또는 터미널을 두 개 열고 각각 실행:
-
-```bash
-npm run start:portal
+node apps/portal/server.js
 ```
 
 ```bash
-npm run start:lms
+node apps/lms/server.js
 ```
 
 실행 주소:
 
 | 서비스 | 주소 |
 |---|---|
-| Keycloak | http://localhost:8080 |
-| Service A - INU Portal | http://localhost:3001 |
+| Keycloak                   | http://localhost:8080 |
+| Service A - INU Portal     | http://localhost:3001 |
 | Service B - INU e-Learning | http://localhost:3002 |
 
-## 4. 테스트 계정
+## 4-1. admin 계정 / Realm 및 Client 설정
 
-| 구분 | 값 |
+| 구분 |  값   |
 |---|---|
-| Username | `demo` |
-| Password | `demo1234!` |
-| Email | `demo.student@inu.ac.kr` |
+| Username | `admin`                   |
+| Password | `admin123!`              |
+
+## 4-2. 테스트 계정 / Portal/LMS SSO 테스트
+
+| 구분 |  값   |
+|---|---|
+| Username | `demo`                   |
+| Password | `demo1234!`              |
 
 Keycloak 계정은 두 서비스에서 공통으로 사용됩니다.
 
-## 5. SSO 검증 시나리오
+## 5. Google 계정으로 Keycloak 로그인(Identity Brokering)
 
-### 테스트 1. Service A 로그인
-
-1. 새 브라우저 창에서 `http://localhost:3001` 접속
-2. `통합 로그인` 클릭
-3. Keycloak 로그인 화면에서 `Google` 버튼 선택
-4. Google 계정을 선택하고 로그인 및 동의 절차를 완료
-5. Google → Keycloak → Portal Callback 순서로 돌아온 뒤 포털의 사용자 이름과 로그인 상태 확인
-6. MY INU 카드에서 로그인 전 숨겨져 있던 `소속: 컴퓨터공학부 (데모)` 항목이 로그인 후 표시되는지 확인
-
-Google Identity Provider를 아직 등록하지 않았다면 로컬 대체 계정 `demo / demo1234!`로 Keycloak 로그인 흐름을 먼저 점검할 수 있습니다. Google 경로를 실제 시연하려면 아래 5-1 설정을 완료해야 합니다.
-
-### 테스트 2. Service A에서 Service B로 SSO 이동
-
-1. Service A에서 `e-Learning 바로가기` 클릭
-2. Service B의 `/sso` 경로가 `/login`으로 이동
-3. LMS에는 로그인 전용 안내 화면만 표시되는지 확인합니다.
-4. `Keycloak 통합 로그인`을 누르면 브라우저에 남아 있는 Keycloak SSO 세션을 사용하여 별도의 Google 로그인 없이 Service B로 돌아오는지 확인합니다.
-5. LMS 대시보드와 `통합 인증 완료` 상태가 표시되는지 확인
-
-중요: Service A와 Service B는 서로 다른 Client ID와 서로 다른 세션 쿠키를 사용합니다. Service B는 자체 OIDC Authorization Code 요청을 시작하지만, 동일 브라우저의 Keycloak SSO 세션을 재사용하므로 사용자가 자격 증명을 다시 입력하지 않습니다.
-
-### 테스트 3. 로그아웃 후 세션 종료
-
-1. Service A에서 로그아웃 클릭
-2. Keycloak 로그아웃 처리 후 A로 돌아오는지 확인
-3. Keycloak Back-Channel Logout이 양쪽 서비스에 전달되어 각 서비스의 로컬 세션이 삭제되는지 확인
-4. B에 다시 접근해 로그인 화면이 표시되는지 확인
-
-Back-Channel Logout URL은 Realm JSON의 각 Client에 설정되어 있습니다. 서버는 받은 Logout Token의 서명과 `iss`, `aud`, 이벤트 클레임을 검증한 후 해당 Keycloak `sid`와 연결된 로컬 세션을 제거합니다.
-
-### 테스트 4. 새로운 브라우저 세션
-
-1. 기존 브라우저에서 로그아웃
-2. 시크릿/프라이빗 브라우저 창을 새로 열기
-3. `http://localhost:3002` 접속 후 로그인 버튼 클릭
-4. 기존 브라우저의 세션을 공유하지 않으므로 Keycloak 자격 증명을 새로 요구하는지 확인
-
-
-## 5-1. Google 계정으로 Keycloak 로그인(Identity Brokering)
-
-과제 발표에서 Google 로그인을 시연하려면 Keycloak에 Google Identity Provider를 한 번 등록해야 합니다. Google OAuth Client ID/Secret은 개인별로 발급되므로 소스 저장소에 포함하지 않습니다.
+Google 인증은 Google이 직접 포털에 세션을 만드는 것이 아니라, Keycloak이 Google을 외부 Identity Provider로 중개(Identity Brokering)한 뒤 Keycloak이 포털에 OIDC 인증 결과를 반환하는 구조입니다.
+Google 로그인을 시연하려면 Keycloak에 Google Identity Provider를 한 번 등록해야 합니다. Google OAuth Client ID와 Client Secret은 개인별로 발급되므로 소스 저장소에는 포함하지 않습니다.
 
 1. Google Cloud Console에서 프로젝트를 만들고 OAuth 동의 화면을 구성합니다. 로컬 실습에서는 테스트 사용자에 본인 Google 계정을 추가합니다.
 2. `API 및 서비스 > 사용자 인증 정보 > 사용자 인증 정보 만들기 > OAuth 클라이언트 ID`에서 애플리케이션 유형을 `웹 애플리케이션`으로 선택합니다.
 3. Keycloak 관리자 콘솔(`http://localhost:8080`)에서 `inu-sso` Realm을 선택하고 `Identity Providers > Add provider > Google`로 이동합니다.
 4. Keycloak 화면에 표시되는 Redirect URI를 복사합니다. 이 프로젝트의 기본 주소에서는 다음과 같습니다.
+5. Keycloak의 Google Identity Provider Alias를 google로 설정하고, 화면에 표시되는 Redirect URI를 복사합니다. 이 프로젝트의 기본 설정에서는 다음과 같습니다.
 
    `http://localhost:8080/realms/inu-sso/broker/google/endpoint`
 
-5. Google OAuth 클라이언트의 `승인된 리디렉션 URI`에 위 주소를 정확히 등록합니다. localhost는 Google의 로컬 개발 예외 규칙에 해당합니다.
-6. 발급된 Google Client ID와 Client Secret을 Keycloak의 Google Identity Provider 설정에 입력하고 저장합니다. Alias는 `google`, Default Scopes는 `openid profile email`로 둡니다.
-7. Keycloak 로그인 페이지에 `Google` 로그인 버튼이 나타나는지 확인합니다. 이후 포털에서 로그인하면 `Portal → Keycloak → Google → Keycloak → Portal callback` 순서로 인증됩니다.
+6. Google OAuth 클라이언트의 `승인된 리디렉션 URI`에 위 주소를 등록합니다. Redirect URI는 Keycloak에서 표시된 주소와 정확히 일치해야 합니다.
+7. 발급된 Google Client ID와 Client Secret을 Keycloak의 Google Identity Provider 설정에 입력하고 저장합니다.
+8. Keycloak 로그인 페이지에 `Google` 로그인 버튼이 나타나는지 확인합니다. 이후 포털에서 로그인하면 `Portal → Keycloak → Google → Keycloak → Portal callback` 순서로 인증됩니다.
 
-Google 인증은 Google이 직접 포털에 세션을 만드는 것이 아니라, Keycloak이 Google을 외부 Identity Provider로 중개(Identity Brokering)한 뒤 Keycloak이 포털에 OIDC 인증 결과를 반환하는 구조입니다. Google Client Secret은 `.env`, GitHub, PPT 캡처 등에 노출하지 마세요.
-
-### LMS 로그인 전 화면 보호
-
-LMS의 `/`는 세션에 인증된 사용자가 있으면 대시보드(`index.html`)를 제공하고, 그렇지 않으면 로그인 전용(`login.html`) 화면만 제공합니다. 비로그인 상태에서는 대시보드 CSS/JavaScript 파일도 제공하지 않습니다. 따라서 강좌 카드, 진도율, 과제 일정 같은 대시보드 콘텐츠는 인증 완료 후에만 렌더링됩니다.
+Google 인증은 Google이 직접 포털에 로그인 세션을 생성하는 방식이 아닙니다. Keycloak이 Google을 외부 Identity Provider로 중개(Identity Brokering)하고, Google에서 인증된 사용자 정보를 전달받은 뒤 Keycloak이 포털에 OIDC 인증 결과를 반환하는 구조입니다.
+참고: Google Client ID와 Client Secret은 Keycloak 관리자 콘솔에 직접 등록하며, .env 또는 GitHub 저장소에 공개하지 않습니다. Google 계정으로 로그인하려면 Google OAuth 설정을 별도로 완료해야 합니다.
 
 ## 6. 암호학 및 보안 요소
 
@@ -203,7 +158,7 @@ if (!constantTimeEqual(transaction.state, returnedState)) {
 }
 ```
 
-`state`는 암호화된 데이터가 아니라 **CSPRNG로 생성한 일회성 CSRF 방지 토큰**입니다. 브라우저 세션과 인증 요청을 연결하여 공격자가 임의로 만든 인증 응답이나 다른 세션의 응답이 콜백에 주입되는 것을 막습니다. 값 비교에는 `crypto.timingSafeEqual()`을 사용합니다.
+`state`는 CSPRNG로 생성한 일회성 CSRF 방지 토큰입니다. 브라우저 세션과 인증 요청을 연결하여 공격자가 임의로 만든 인증 응답이나 다른 세션의 응답이 콜백에 주입되는 것을 막습니다. 값 비교에는 `crypto.timingSafeEqual()`을 사용합니다.
 
 ### 6-2. PKCE S256
 
@@ -219,63 +174,138 @@ const codeChallenge = crypto
 
 Authorization Request에는 `code_challenge`와 `code_challenge_method=S256`만 보내고, 원본 `code_verifier`는 서버 세션에만 보관합니다. Token 요청에서 원본 verifier를 제출하면 Keycloak이 Challenge와 일치하는지 확인합니다.
 
-### 6-3. OIDC nonce와 ID Token 검증
+## 7. 웹 서비스 주요 기능
 
-요청마다 nonce를 생성하고, OIDC 라이브러리가 반환된 ID Token의 서명, 발급자(iss), 대상(aud), 만료(exp), nonce 등을 검증하도록 합니다.
+본 프로젝트는 인천대학교 포털과 e-Learning을 참고하여 두 개의 웹 서비스를 구현하였습니다. 각 서비스는 서로 다른 기능과 화면 구성을 가지며, Keycloak을 통해 통합 인증을 수행합니다.
 
-### 6-4. state 검증 실패 테스트(선택)
+### 7-1. Service A: INU Portal
 
-1. 로그아웃 상태에서 A의 로그인 버튼을 누릅니다.
-2. Keycloak 인증을 마친 뒤 callback으로 이동하는 인증 응답에서 `state` 값이 바뀌었거나 세션과 다른 값으로 전달되는 상황을 테스트합니다.
-3. 애플리케이션은 Token 교환 전에 `state 검증 실패`를 반환해야 합니다.
+서비스 A는 대학 포털을 참고하여 학생에게 필요한 학사 정보와 대학 소식을 제공하는 대시보드 형태로 구현하였습니다.
 
-실제 제출에서는 공격 행위를 수행할 필요 없이, 코드에서 불일치 시 400으로 거부하는 부분을 캡처해 설명해도 됩니다.
+주요 기능은 다음과 같습니다.
 
-### 6-5. 세션 보호
+- **통합 로그인:** Keycloak을 통한 사용자 인증 및 로그아웃
+- **MY INU:** 로그인한 사용자의 이름과 계정 정보를 표시
+- **소속 정보 표시:** 로그인 성공 후 `컴퓨터공학부 (데모)` 정보 표시
+- **학사 및 학생지원 메뉴:** 수강신청, 성적조회, 등록금 고지서, 장학 및 학생지원 메뉴 제공
+- **대학 소식:** 학사 일정 및 대학 공지사항 표시
+- **e-Learning 이동:** 포털에서 LMS로 이동할 수 있는 링크 제공
 
-- `HttpOnly` 세션 쿠키
-- `SameSite=Lax`
-- 서비스별로 다른 쿠키 이름과 세션 Secret
-- 로그인 성공 직후 세션 ID 재발급(Session Fixation 완화)
-- Back-Channel Logout Token 서명 검증
+로그인 전에는 MY INU 영역에 개인 정보와 소속 정보가 표시되지 않으며, Keycloak 인증이 완료된 후 사용자 정보를 불러와 표시합니다.
 
-## 7. 프로젝트에서 보여줄 핵심 코드
+### 7-2. Service B: INU e-Learning
 
-| 파일 | 설명 |
-|---|---|
-| `shared/oidc-auth.js` | state/nonce 생성, PKCE S256, OIDC callback 및 로그아웃 검증 |
-| `apps/portal/server.js` | 포털 Express 서버 및 `inu-portal` Client 연결 |
-| `apps/lms/server.js` | LMS Express 서버 및 `inu-lms` Client 연결 |
-| `keycloak/inu-sso-realm.json` | Realm, 2개 Client, 사용자, Back-Channel Logout 설정 |
-| `apps/portal/public/*` | 포털 UI와 브라우저 동작 |
-| `apps/lms/public/login.html` | 로그인 전 사용자에게 보여주는 로그인 전용 화면 |
-| `apps/lms/public/*` | 인증 완료 후에만 제공되는 LMS 대시보드 UI |
+서비스 B는 대학 학습관리시스템(LMS)을 참고하여 강의와 학습 일정을 확인할 수 있는 대시보드 형태로 구현하였습니다.
 
-## 8. 테스트 결과 기록표
+주요 기능은 다음과 같습니다.
 
-실제 실행 후 결과를 체크하고 PPT의 캡처와 함께 사용하세요.
+- **로그인 제한:** 로그인하지 않은 사용자는 로그인 안내 화면만 볼 수 있도록 구성
+- **나의 강좌:** 정보보호개론, 암호학, 웹 프로그래밍, 데이터 리터러시 등 강좌 표시
+- **학습 진도율:** 강좌별 진도율 및 평균 진도율 표시
+- **학습 현황:** 수강 중인 강좌 수, 학습 시간, 완료할 과제 수 표시
+- **강의 공지사항:** 강좌별 공지사항 표시
+- **학습 일정:** 과제 마감일 및 퀴즈 일정 표시
+- **포털 이동:** LMS에서 포털로 돌아갈 수 있는 링크 제공
 
-| 테스트 | 기대 결과 | 실행 결과 |
+로그인 전에는 로그인 안내 페이지(`login.html`)만 제공하며, 로그인이 완료된 경우에만 LMS 대시보드와 관련 CSS 및 JavaScript 파일에 접근할 수 있습니다.
+
+### 7-3. 데모 데이터 안내
+
+포털의 공지사항과 학생 소속 정보, LMS의 강좌 및 학습 진도율, 과제 일정 등은 화면 시연을 위한 예시 데이터입니다.
+
+실제 인천대학교 학사 시스템이나 LMS 와 연동된 것은 아니며, 본 프로젝트는 Keycloak을 이용한 SSO 인증 기능을 구현하고 검증하는 데 목적이 있습니다.
+
+## 8. SSO 및 서비스별 세션 관리
+
+### 8-1. SSO 로그인 동작
+
+본 프로젝트에서는 두 웹 서비스가 동일한 Keycloak Realm(`inu-sso`)을 사용하도록 구성하였습니다.
+
+1. 사용자가 서비스 A(Portal)에서 로그인 버튼을 클릭합니다.
+2. Portal은 Keycloak으로 OIDC 인증 요청을 전송합니다.
+3. Keycloak 로그인 화면에서 사용자 인증을 진행합니다. Google Identity Provider를 등록한 경우 Google 계정으로도 인증할 수 있습니다.
+4. 인증이 완료되면 Keycloak이 Authorization Code를 Portal의 Callback 주소로 전달합니다.
+5. Portal은 state, nonce, PKCE 등의 검증을 수행한 후 자체 로그인 세션을 생성합니다.
+6. 사용자가 서비스 B(e-Learning)에 접근하면 LMS도 Keycloak에 인증을 요청합니다.
+7. 브라우저에 기존 Keycloak SSO 세션이 존재하므로 비밀번호를 다시 입력하지 않고 인증이 완료됩니다.
+
+이를 통해 하나의 계정으로 두 웹 서비스에 접근할 수 있습니다.
+
+### 8-2. 서비스별 로컬 세션
+
+두 웹 서비스는 동일한 Keycloak을 사용하지만, 각 서비스의 로그인 상태를 관리하는 로컬 세션은 별도로 생성됩니다.
+
+| 구분 | 서비스 A (Portal) | 서비스 B (LMS) |
 |---|---|---|
-| A 첫 로그인 | Keycloak 로그인 후 A 접근 | 직접 기록 |
-| A → B 이동 | B가 추가 비밀번호 입력 없이 접근 | 직접 기록 |
-| A 로그아웃 | Keycloak 로그아웃 및 A/B 로컬 세션 종료 | 직접 기록 |
-| 새 시크릿 창 | 인증 정보가 없어 로그인 필요 | 직접 기록 |
+| 세션 관리 | Express Session | Express Session |
+| 쿠키 이름 | `inu.portal.sid` | `inu.lms.sid` |
+| 인증 서버 | Keycloak | Keycloak |
+| 로컬 세션 | 독립적으로 관리 | 독립적으로 관리 |
 
-## 9. 알려진 실습 범위 및 배포 전 주의사항
+Keycloak은 두 서비스에 공통 인증을 제공하고, 각 Express 서버는 인증이 완료된 사용자에 대해 자체 세션을 생성합니다.
 
-- 이 프로젝트는 로컬 과제 시연을 위한 구성입니다.
-- Express 기본 MemoryStore를 사용하므로 서버 재시작 시 세션이 사라집니다. 운영 환경에서는 Redis 등 지속성 세션 저장소를 사용하세요.
-- `start-dev`, 로컬 HTTP, 데모 계정/Secret은 개발 전용입니다. 운영 환경은 HTTPS, 안전한 Secret 관리, 영속 DB, 보안 쿠키, 적절한 세션 저장소를 사용해야 합니다.
-- Keycloak과 두 Node 앱을 실행하는 브라우저에서는 세 서비스 URL을 모두 `localhost`로 통일해야 합니다. `127.0.0.1`과 `localhost`를 섞으면 쿠키/발급자 주소가 달라져 인증이 실패할 수 있습니다.
-- 실제 브라우저 End-to-End 테스트를 실행한 후 결과 캡처를 제출 자료에 추가하세요.
+따라서 Keycloak의 SSO 세션과 각 웹 서비스의 로컬 세션은 서로 구분됩니다.
 
-## 10. 참고 자료
+### 8-3. 로그아웃 시 동작
 
-- Reference project: https://github.com/Dweb-Incheon/SSO
-- Keycloak Downloads: https://www.keycloak.org/downloads
-- Keycloak Docker getting started: https://www.keycloak.org/getting-started/getting-started-docker
-- Keycloak Google Identity Provider setup: https://www.keycloak.org/docs/26.6.4/server_admin/#_google
-- Google OAuth 2.0 web server applications: https://developers.google.com/identity/protocols/oauth2/web-server
-- RFC 9700 - Best Current Practice for OAuth 2.0 Security: https://www.rfc-editor.org/rfc/rfc9700.html
-- RFC 7636 - Proof Key for Code Exchange (PKCE): https://www.rfc-editor.org/rfc/rfc7636.html
+Portal에서 로그아웃하더라도 LMS의 로컬 세션은 별도로 유지됩니다.
+
+로그아웃 동작은 다음과 같습니다.
+
+1. 사용자가 Portal에서 로그아웃 버튼을 클릭합니다.
+2. Portal의 로컬 세션이 종료됩니다.
+3. Keycloak의 SSO 세션도 종료됩니다.
+4. LMS는 Portal과 다른 로컬 세션을 사용하므로 기존 LMS 로그인 상태가 유지됩니다.
+5. 기존 브라우저에서 LMS를 새로고침해도 로그인 상태가 유지되는 것을 확인할 수 있습니다.
+
+### 8-4. 새로운 브라우저 세션에서의 접근
+
+새로운 브라우저 세션에서는 기존 브라우저의 서비스 쿠키와 Keycloak 인증 쿠키를 공유하지 않습니다.
+
+따라서 새로운 시크릿 창에서 LMS에 접근하면 로그인 안내 화면이 표시되며, 다시 인증을 진행해야 합니다.
+
+이를 통해 기존 브라우저 세션과 새로운 브라우저 세션에서 인증 상태가 다르게 관리되는 것을 확인할 수 있습니다.
+
+## 9. SSO 동작 테스트 순서
+
+본 프로젝트의 SSO 동작을 확인하기 위한 테스트 절차입니다.
+
+### 9-1. Portal 로그인 테스트
+
+1. 브라우저에서 `http://localhost:3001`에 접속합니다.
+2. 통합 로그인 버튼을 클릭합니다.
+3. Keycloak 로그인 화면으로 이동하는지 확인합니다.
+4. Google Identity Provider를 등록한 경우 Google 계정으로 로그인합니다. 등록하지 않은 경우 데모 계정(`demo`)으로 로그인합니다.
+5. 인증 완료 후 Portal로 돌아오는지 확인합니다.
+6. MY INU 영역에 사용자 정보와 소속 정보가 표시되는지 확인합니다.
+
+**기대 결과:** Keycloak 인증에 성공하고 Portal의 개인화된 화면이 표시됩니다.
+
+### 9-2. LMS SSO 접근 테스트
+
+1. Portal 로그인 상태에서 e-Learning 이동 버튼을 클릭합니다.
+2. LMS 주소(`http://localhost:3002`)로 이동하는지 확인합니다.
+3. 추가로 아이디와 비밀번호를 입력하지 않고 LMS 대시보드에 접근되는지 확인합니다.
+4. LMS에 사용자 정보와 강좌 목록이 표시되는지 확인합니다.
+
+**기대 결과:** Portal에서 로그인한 브라우저는 기존 Keycloak SSO 세션을 재사용하므로 추가 로그인 없이 LMS에 접근할 수 있습니다.
+
+### 9-3. Portal 로그아웃 후 LMS 접근 테스트
+
+1. Portal과 LMS에 모두 로그인된 상태를 만듭니다.
+2. Portal로 이동하여 로그아웃 버튼을 클릭합니다.
+3. 로그아웃이 완료된 후 기존에 열려 있던 LMS 화면으로 돌아갑니다.
+4. LMS 화면을 새로고침합니다.
+
+**기대 결과:** Portal의 로컬 세션과 Keycloak SSO 세션은 종료되지만, LMS의 독립적인 로컬 세션은 유지됩니다. 따라서 LMS 화면을 새로고침해도 로그인 상태가 유지됩니다.
+
+### 9-4. 새로운 브라우저 세션 테스트
+
+1. 기존 브라우저와 별도의 새로운 시크릿 창을 엽니다.
+2. LMS 주소(`http://localhost:3002`)에 직접 접속합니다.
+3. 로그인 안내 화면이 표시되는지 확인합니다.
+4. 통합 로그인 버튼을 클릭하고 Keycloak 인증을 진행합니다.
+
+**기대 결과:** 새로운 브라우저 세션에는 기존 LMS 로컬 세션과 Keycloak SSO 세션이 없으므로 다시 인증을 진행해야 합니다.
+
+※ 일반 브라우저를 단순히 종료했다가 다시 실행하는 것만으로는 쿠키가 삭제되지 않을 수 있습니다. 새로운 세션 테스트는 시크릿 창을 이용하는 것을 권장합니다.
